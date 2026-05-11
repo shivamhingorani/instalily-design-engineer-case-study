@@ -41,6 +41,9 @@ export function useRealtimeSession(): UseRealtimeSessionReturn {
   const userTranscriptItemRef = useRef<string | null>(null);
   const assistantTranscriptItemRef = useRef<string | null>(null);
 
+  // Prevent duplicate tool call execution (OpenAI can fire response.done more than once)
+  const handledCallIdsRef = useRef<Set<string>>(new Set());
+
   const addOrUpdateTranscript = useCallback((
     id: string,
     role: "user" | "assistant",
@@ -81,6 +84,9 @@ export function useRealtimeSession(): UseRealtimeSessionReturn {
     name: string,
     args: Record<string, unknown>
   ) => {
+    if (handledCallIdsRef.current.has(callId)) return;
+    handledCallIdsRef.current.add(callId);
+
     const toolCall: ToolCall = {
       id: callId,
       name,
@@ -429,6 +435,7 @@ export function useRealtimeSession(): UseRealtimeSessionReturn {
     setTranscriptEntries([]);
     setToolCalls([]);
     setErrorMessage(null);
+    handledCallIdsRef.current.clear();
   }, [stopSession]);
 
   return {

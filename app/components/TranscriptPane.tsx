@@ -219,10 +219,6 @@ function TranscriptBubble({
             }}>LIVE</span>
           )}
 
-          {canEdit && (
-            <span style={{ opacity: 0.6 }}>· Tap to edit</span>
-          )}
-
           {hasFiller && !editing && (
             <span style={{ opacity: 0.6, color: "var(--vr-amber)" }}>· fillers highlighted</span>
           )}

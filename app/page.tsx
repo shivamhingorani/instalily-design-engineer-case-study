@@ -122,8 +122,8 @@ export default function Home() {
   const aiTyping   = status === "connected" || status === "speaking" || textPending;
 
   const orbState: OrbState =
-    status === "listening"  ? "listening"  :
-    status === "speaking"   ? "speaking"   :
+    status === "speaking"                              ? "speaking"  :
+    status === "listening" || status === "connected"   ? "listening" :
     "idle";
 
   // Call context — updated whenever a search_context tool call succeeds

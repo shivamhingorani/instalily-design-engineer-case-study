@@ -12,9 +12,14 @@ interface UseRealtimeSessionReturn {
   transcriptEntries: TranscriptEntry[];
   startSession: () => Promise<void>;
   stopSession: () => void;
+  resetSession: () => void;
   editTranscript: (id: string, newText: string) => void;
+  addTranscriptEntry: (role: "user" | "assistant", text: string) => void;
+  sendTextMessage: (text: string, history?: TranscriptEntry[]) => void;
+  restoreSession: (entries: TranscriptEntry[], calls: ToolCall[]) => void;
   audioLevel: number;
   errorMessage: string | null;
+  textPending: boolean;
 }
 
 export function useRealtimeSession(): UseRealtimeSessionReturn {
@@ -23,6 +28,7 @@ export function useRealtimeSession(): UseRealtimeSessionReturn {
   const [transcriptEntries, setTranscriptEntries] = useState<TranscriptEntry[]>([]);
   const [audioLevel, setAudioLevel] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [textPending, setTextPending] = useState(false);
 
   const pcRef = useRef<RTCPeerConnection | null>(null);
   const dcRef = useRef<RTCDataChannel | null>(null);
@@ -349,14 +355,95 @@ export function useRealtimeSession(): UseRealtimeSessionReturn {
     );
   }, []);
 
+  const sendTextMessage = useCallback((text: string, history: TranscriptEntry[] = []) => {
+    const id = `text_${Date.now()}`;
+    addOrUpdateTranscript(id, "user", text, true);
+
+    if (dcRef.current?.readyState === "open") {
+      dcRef.current.send(JSON.stringify({
+        type: "conversation.item.create",
+        item: {
+          type: "message",
+          role: "user",
+          content: [{ type: "input_text", text }],
+        },
+      }));
+      dcRef.current.send(JSON.stringify({ type: "response.create" }));
+    } else {
+      // No active voice session — use chat completions REST API
+      setTextPending(true);
+      const messages = [
+        ...history.map(e => ({ role: e.role, content: e.text })),
+        { role: "user" as const, content: text },
+      ];
+      fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages }),
+      })
+        .then(r => r.json())
+        .then(data => {
+          setTextPending(false);
+          // Surface any tool calls the agent made into the feed
+          if (Array.isArray(data.executedToolCalls) && data.executedToolCalls.length) {
+            const newCalls: ToolCall[] = (data.executedToolCalls as Array<{
+              id: string; name: string;
+              args: Record<string, unknown>;
+              result: Record<string, unknown>;
+            }>).map(tc => ({
+              id: tc.id,
+              name: tc.name,
+              args: tc.args,
+              status: "success" as const,
+              result: tc.result,
+              timestamp: new Date(),
+            }));
+            setToolCalls(prev => [...prev, ...newCalls]);
+          }
+          if (data.text) {
+            addOrUpdateTranscript(`ai_${Date.now()}`, "assistant", data.text, true);
+          }
+        })
+        .catch(() => {
+          setTextPending(false);
+          addOrUpdateTranscript(`ai_err_${Date.now()}`, "assistant", "Sorry, something went wrong.", true);
+        });
+    }
+  }, [addOrUpdateTranscript]);
+
+  const restoreSession = useCallback((entries: TranscriptEntry[], calls: ToolCall[]) => {
+    setTranscriptEntries(entries);
+    setToolCalls(calls);
+  }, []);
+
+  const addTranscriptEntry = useCallback((role: "user" | "assistant", text: string) => {
+    const id = `manual_${Date.now()}`;
+    setTranscriptEntries((prev) => [
+      ...prev,
+      { id, role, text, isFinal: true, timestamp: new Date() },
+    ]);
+  }, []);
+
+  const resetSession = useCallback(() => {
+    stopSession();
+    setTranscriptEntries([]);
+    setToolCalls([]);
+    setErrorMessage(null);
+  }, [stopSession]);
+
   return {
     status,
     toolCalls,
     transcriptEntries,
     startSession,
     stopSession,
+    resetSession,
     editTranscript,
+    addTranscriptEntry,
+    sendTextMessage,
+    restoreSession,
     audioLevel,
     errorMessage,
+    textPending,
   };
 }

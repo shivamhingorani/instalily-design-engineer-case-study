@@ -17,8 +17,9 @@ const dmMono = DM_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "VoiceRep — Sales Voice Agent",
+  title: "Shivam Hingorani – Case Study",
   description: "Voice-first sales assistant for post-call notes and follow-ups",
+  icons: { icon: "/favicon.jpg" },
 };
 
 export default function RootLayout({
@@ -27,7 +28,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${dmMono.variable}`}>
+    <html lang="en" data-theme="light" className={`${dmSans.variable} ${dmMono.variable}`}>
       <body>{children}</body>
     </html>
   );

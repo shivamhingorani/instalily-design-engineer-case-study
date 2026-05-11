@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VoiceRep — voice-first sales assistant</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #f0eee9; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", system-ui, sans-serif;
+    color: #1D1D1F;
+    -webkit-font-smoothing: antialiased;
+  }
+  @keyframes vr-breathe {
+    0%, 100% { transform: scale(1.02); }
+    50%      { transform: scale(1.06); }
+  }
+  @keyframes vr-pulse {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.35; }
+  }
+  @keyframes vr-spin {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes vr-dots {
+    0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+    40%           { opacity: 1;    transform: translateY(-2px); }
+  }
+  /* Mobile frame for the mobile artboard — gives the prototype a phone feel. */
+  .vr-phone-bezel {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    box-shadow:
+      inset 0 0 0 1px rgba(0,0,0,.10),
+      inset 0 0 0 10px #0a0a0a;
+    border-radius: 48px;
+  }
+  /* Hide ugly default scrollbars in the artboards */
+  *::-webkit-scrollbar { width: 0; height: 0; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="voicerep-app.jsx"></script>
+
+<script type="text/babel">
+const { DesignCanvas, DCSection, DCArtboard } = window;
+
+function ArtboardFrame({ children, mobile }) {
+  // Plain card surface — artboards already give us radius via DC.
+  return (
+    <div style={{ position: 'relative', width: '100%', height: '100%', background: '#FBFBFD', overflow: 'hidden', borderRadius: mobile ? 40 : 0 }}>
+      {children}
+      {mobile && <div className="vr-phone-bezel" />}
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <DesignCanvas>
+      <DCSection
+        id="voicerep"
+        title="VoiceRep"
+        subtitle="Voice-first sales assistant · post-call capture, follow-ups, customer lookup"
+      >
+        <DCArtboard id="desktop" label="Desktop · 1440 × 900" width={1440} height={900}>
+          <ArtboardFrame>
+            <VoiceRepApp layout="desktop" />
+          </ArtboardFrame>
+        </DCArtboard>
+        <DCArtboard id="tablet" label="Tablet · 1024 × 768 · collapsible action drawer" width={1024} height={768}>
+          <ArtboardFrame>
+            <VoiceRepApp layout="tablet" />
+          </ArtboardFrame>
+        </DCArtboard>
+        <DCArtboard id="mobile" label="Mobile · 390 × 844 · bottom tab bar" width={390} height={844}>
+          <ArtboardFrame mobile>
+            <VoiceRepApp layout="mobile" />
+          </ArtboardFrame>
+        </DCArtboard>
+      </DCSection>
+    </DesignCanvas>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

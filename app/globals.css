@@ -1,100 +1,170 @@
 @import "tailwindcss";
 
+/* ── VoiceRep design tokens ─────────────────────────────── */
 :root {
-  --bg: #0c0c0f;
-  --bg-surface: #13131a;
-  --bg-elevated: #1a1a24;
-  --bg-hover: #1f1f2e;
-  --border: #2a2a3d;
-  --border-subtle: #1e1e2e;
-  --text-primary: #e8e8f0;
-  --text-secondary: #8888a8;
-  --text-muted: #55556a;
-  --accent: #6c8eff;
-  --accent-glow: rgba(108, 142, 255, 0.15);
-  --accent-dim: rgba(108, 142, 255, 0.08);
-  --green: #4ade80;
-  --green-glow: rgba(74, 222, 128, 0.12);
-  --amber: #fbbf24;
-  --red: #f87171;
-  --recording: #ff5757;
-  --recording-glow: rgba(255, 87, 87, 0.2);
+  /* Light palette */
+  --vr-bg: #FBFBFD;
+  --vr-surface: #FFFFFF;
+  --vr-surface-alt: #F2F2F7;
+  --vr-surface-alt2: #F5F5F7;
+  --vr-hairline: rgba(60,60,67,0.10);
+  --vr-hairline-soft: rgba(60,60,67,0.06);
+  --vr-text: #1D1D1F;
+  --vr-text2: #3C3C43;
+  --vr-text3: #6E6E73;
+  --vr-text4: #8E8E93;
+  --vr-blue: #007AFF;
+  --vr-blue-deep: #0040DD;
+  --vr-blue-soft: #5AA9FF;
+  --vr-blue-tint: #DCEBFE;
+  --vr-blue-tint-edge: rgba(0,122,255,0.18);
+  --vr-user-bubble-bg: #DCEBFE;
+  --vr-user-bubble-fg: #1D1D1F;
+  --vr-user-bubble-edge: rgba(0,122,255,0.18);
+  --vr-ai-bubble-bg: #F2F2F7;
+  --vr-ai-bubble-fg: #1D1D1F;
+  --vr-green: #34C759;
+  --vr-amber: #FF9F0A;
+  --vr-red: #FF3B30;
+  --vr-success-bg: rgba(52,199,89,0.07);
+  --vr-success-fg: #1F7A3A;
+  --vr-pending-bg: rgba(255,159,10,0.14);
+  --vr-pending-fg: #8A5A00;
+  --vr-error-bg: rgba(255,59,48,0.12);
+  --vr-error-fg: #A1271E;
+  --vr-rec-bg: rgba(255,59,48,0.10);
+  --vr-rec-fg: #A1271E;
+  --vr-glass-bg: rgba(251,251,253,0.72);
+  --vr-bottom-bar-bg: rgba(255,255,255,0.86);
+  --vr-chip-bg: rgba(0,122,255,0.12);
+  --vr-arg-chip-bg: #F2F2F7;
+  --vr-card-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 6px 18px rgba(20,20,30,0.04);
+  --vr-pill-ring: 0 1px 2px rgba(0,0,0,.04), 0 0 0 1px rgba(60,60,67,.08);
+  --vr-end-btn-shadow: 0 1px 2px rgba(0,40,120,.18);
 }
 
-@theme inline {
-  --color-background: var(--bg);
-  --color-foreground: var(--text-primary);
-  --font-sans: var(--font-dm-sans), sans-serif;
-  --font-mono: var(--font-dm-mono), monospace;
+html[data-theme="dark"] {
+  --vr-bg: #0B0B0D;
+  --vr-surface: #1C1C1E;
+  --vr-surface-alt: #2C2C2E;
+  --vr-surface-alt2: #3A3A3C;
+  --vr-hairline: rgba(255,255,255,0.10);
+  --vr-hairline-soft: rgba(255,255,255,0.06);
+  --vr-text: #F2F2F7;
+  --vr-text2: #E5E5EA;
+  --vr-text3: #AEAEB2;
+  --vr-text4: #8E8E93;
+  --vr-blue: #0A84FF;
+  --vr-blue-deep: #0040DD;
+  --vr-blue-soft: #5AA9FF;
+  --vr-blue-tint: #1F3A5F;
+  --vr-blue-tint-edge: rgba(10,132,255,0.45);
+  --vr-user-bubble-bg: #0A84FF;
+  --vr-user-bubble-fg: #FFFFFF;
+  --vr-user-bubble-edge: rgba(255,255,255,0.06);
+  --vr-ai-bubble-bg: #2C2C2E;
+  --vr-ai-bubble-fg: #F2F2F7;
+  --vr-green: #30D158;
+  --vr-amber: #FF9F0A;
+  --vr-red: #FF453A;
+  --vr-success-bg: rgba(48,209,88,0.16);
+  --vr-success-fg: #7CE0A1;
+  --vr-pending-bg: rgba(255,159,10,0.20);
+  --vr-pending-fg: #FFC462;
+  --vr-error-bg: rgba(255,69,58,0.20);
+  --vr-error-fg: #FF8A80;
+  --vr-rec-bg: rgba(255,69,58,0.18);
+  --vr-rec-fg: #FF8A80;
+  --vr-glass-bg: rgba(20,20,22,0.72);
+  --vr-bottom-bar-bg: rgba(20,20,22,0.86);
+  --vr-chip-bg: rgba(10,132,255,0.22);
+  --vr-arg-chip-bg: #2C2C2E;
+  --vr-card-shadow: 0 1px 2px rgba(0,0,0,0.45), 0 6px 18px rgba(0,0,0,0.30);
+  --vr-pill-ring: 0 1px 2px rgba(0,0,0,.30), 0 0 0 1px rgba(255,255,255,.08);
+  --vr-end-btn-shadow: 0 1px 2px rgba(0,0,0,.4);
 }
 
-* { box-sizing: border-box; }
+/* ── Animations ─────────────────────────────────────────── */
+@keyframes vr-breathe {
+  0%, 100% { transform: scale(1.02); }
+  50%       { transform: scale(1.06); }
+}
+@keyframes vr-pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.35; }
+}
+@keyframes vr-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes vr-dots {
+  0%, 80%, 100% { transform: translateY(0);    opacity: 0.35; }
+  40%            { transform: translateY(-4px); opacity: 1; }
+}
+@keyframes vr-fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes vr-cursor {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+@keyframes vr-finalize {
+  0%   { box-shadow: inset 0 0 0 2px var(--vr-blue-tint-edge); }
+  100% { box-shadow: none; }
+}
+
+/* Confidence: filler-word highlight */
+.vr-filler {
+  background: rgba(255,159,10,0.12);
+  border-bottom: 1px dotted var(--vr-amber);
+  border-radius: 2px;
+  cursor: inherit;
+}
+/* Brief ring when a transcript bubble commits from live → final */
+.vr-bubble-finalize {
+  animation: vr-finalize 0.5s ease-out forwards;
+}
+
+/* ── shadcn / AI Elements token bridge ─────────────────── */
+/* Maps standard shadcn tokens to VoiceRep design tokens so  */
+/* AI Elements components inherit the correct theme colors.  */
+:root {
+  --background: var(--vr-bg);
+  --foreground: var(--vr-text);
+  --card: var(--vr-surface);
+  --card-foreground: var(--vr-text);
+  --popover: var(--vr-surface);
+  --popover-foreground: var(--vr-text);
+  --primary: var(--vr-blue);
+  --primary-foreground: #ffffff;
+  --secondary: var(--vr-user-bubble-bg);
+  --secondary-foreground: var(--vr-user-bubble-fg);
+  --muted: var(--vr-surface-alt);
+  --muted-foreground: var(--vr-text3);
+  --accent: var(--vr-surface-alt2);
+  --accent-foreground: var(--vr-text);
+  --destructive: var(--vr-red);
+  --destructive-foreground: #ffffff;
+  --border: var(--vr-hairline);
+  --input: var(--vr-surface-alt);
+  --ring: var(--vr-blue);
+  --radius: 0.75rem;
+}
+
+/* ── Base ───────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
 
 body {
-  background: var(--bg);
-  color: var(--text-primary);
-  font-family: var(--font-dm-sans), sans-serif;
+  background: var(--vr-bg);
+  color: var(--vr-text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  margin: 0;
 }
 
 ::-webkit-scrollbar { width: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+::-webkit-scrollbar-thumb { background: var(--vr-hairline); border-radius: 2px; }
 
-@keyframes pulse-ring {
-  0% { transform: scale(1); opacity: 0.6; }
-  100% { transform: scale(1.8); opacity: 0; }
-}
-@keyframes recording-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
-}
-@keyframes fade-in-up {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes slide-in-right {
-  from { opacity: 0; transform: translateX(10px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-@keyframes spin-slow {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-@keyframes orb-breathe {
-  0%, 100% { transform: scale(1); box-shadow: 0 0 40px var(--accent-glow); }
-  50% { transform: scale(1.04); box-shadow: 0 0 70px var(--accent-glow); }
-}
-@keyframes orb-record {
-  0%, 100% { transform: scale(1); box-shadow: 0 0 50px var(--recording-glow), 0 0 100px var(--recording-glow); }
-  50% { transform: scale(1.06); box-shadow: 0 0 80px var(--recording-glow), 0 0 150px var(--recording-glow); }
-}
-
-.animate-fade-in-up { animation: fade-in-up 0.3s ease forwards; }
-.animate-slide-in-right { animation: slide-in-right 0.25s ease forwards; }
-.animate-recording-pulse { animation: recording-pulse 1.5s ease-in-out infinite; }
-.animate-spin-slow { animation: spin-slow 3s linear infinite; }
-.animate-orb-breathe { animation: orb-breathe 3s ease-in-out infinite; }
-.animate-orb-record { animation: orb-record 1.5s ease-in-out infinite; }
-
-.confidence-low {
-  background: rgba(251, 191, 36, 0.12);
-  border-bottom: 1px dotted var(--amber);
-  border-radius: 2px;
-}
-.glass-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-}
-.status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 6px var(--green);
-}
-.status-dot.recording {
-  background: var(--recording);
-  animation: recording-pulse 1.5s ease-in-out infinite;
-}
+.vr-fade-up { animation: vr-fade-up 0.25s ease forwards; }

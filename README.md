@@ -1,62 +1,122 @@
-# VoiceRep — Voice-First Sales Agent
+# VoiceRep — Instalily Design Engineer Case Study
 
-A voice-first AI assistant for sales reps to capture post-call notes, create follow-up tasks, and query customer context — built with Next.js, OpenAI Realtime API, and WebRTC.
+A voice-first AI sales assistant built for the Instalily Design Engineer case study. Sales reps use it during and after calls to capture notes, create tasks, and query customer context — all by speaking or typing.
 
-## Stack
+**Built by:** Shivam Hingorani
 
-- **Next.js 16** (App Router)
-- **OpenAI Realtime API** via **WebRTC** (browser ↔ OpenAI direct audio)
-- **Tailwind CSS v4** + custom design system
-- **shadcn/ui** components
+---
 
-## Transport Decision: WebRTC over WebSocket
-
-WebRTC is used for audio transport because:
-1. **Built-in audio optimizations** — jitter buffering, echo cancellation, adaptive bitrate
-2. **Peer-to-peer audio path** — browser audio goes directly to OpenAI without touching our server
-3. **Lower latency** — no extra hop through your backend for audio frames
-4. WebSocket still serves as the data channel for events/tool calls via `RTCDataChannel`
-
-## Architecture
-
-```
-Browser
-├── WebRTC audio stream → OpenAI Realtime API (direct)
-├── RTCDataChannel ← events (transcript deltas, tool calls, responses)
-└── fetch() → /api/tools/* (when tool calls fire)
-
-Next.js Server
-├── POST /api/session → OpenAI (ephemeral token exchange, API key stays server-side)
-├── POST /api/tools/save-note → mock CRM
-├── POST /api/tools/create-task → mock task system
-└── POST /api/tools/search-context → mock customer database
-```
-
-## Tools
-
-| Tool | Trigger | Route |
-|------|---------|-------|
-| `save_call_note` | "Save that", "Log this call" | `/api/tools/save-note` |
-| `create_task` | "Remind me", "Follow up Friday" | `/api/tools/create-task` |
-| `search_context` | "Look up Acme Corp" | `/api/tools/search-context` |
-
-Mock customers in search: `Acme Corp`, `TechFlow Solutions`, `Global Retail Inc`
-
-## Setup
+## Quick Start
 
 ```bash
 npm install
 cp .env.example .env.local
-# Add your OPENAI_API_KEY to .env.local
+# Paste your OpenAI API key into .env.local
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000)
 
-## Features
+### Environment Variables
 
-- 🎙️ Real-time voice with VAD (no push-to-talk needed)
-- 📝 Live transcript with editable corrections (click any line)
-- 🔧 Action feed showing tool calls with name, args, status, result
-- 📱 Responsive — desktop 2-panel, mobile tabbed layout
-- 🔒 API key never exposed to client (ephemeral token pattern)
+| Variable | Description |
+|---|---|
+| `OPENAI_API_KEY` | Your OpenAI API key (requires Realtime API access) |
+
+---
+
+## Testing the App
+
+### Voice mode
+1. Click the blue orb to start a session — your browser will ask for microphone permission
+2. Speak naturally; the transcript appears in real time as you talk
+3. The AI responds with audio and text
+4. Click any of your lines in the transcript to correct a mishearing before saving
+
+### Text mode
+Type in the input at the bottom of the transcript panel and press **Enter**. Works without starting a voice session.
+
+### Suggested prompts to try
+
+| Goal | Example phrase |
+|---|---|
+| Look up a client | "Look up Acme Corp" / "What do we know about TechFlow?" |
+| Save call notes | "Save notes from today's call — positive sentiment, they want a proposal by Friday" |
+| Create a task | "Remind me to follow up with Jordan at Acme next Tuesday" |
+
+**Mock CRM includes:** Acme Corp, TechFlow Solutions, Global Retail Inc. Any other company name returns a "new prospect" message.
+
+### What to observe
+- **Transcript** — live word-by-word transcription; filler words (um, uh, etc.) are underlined in amber
+- **Agent Actions panel** — tool calls appear here with name, arguments, and result (works for both voice and text queries)
+- **Header** — updates to show the active company once `search_context` succeeds
+- **Sessions panel** — click the panel icon (top-left) to see past sessions; click any to restore it
+
+---
+
+## Architecture
+
+```
+Browser
+├── WebRTC audio stream ──────────────────────→ OpenAI Realtime API
+├── RTCDataChannel (events) ←──────────────── transcript deltas, tool calls
+└── fetch() ──→ /api/tools/* (tool call execution)
+
+Next.js Server
+├── POST /api/session        ephemeral token exchange (API key stays server-side)
+├── POST /api/chat           text-mode: gpt-4o-mini with agentic tool loop
+├── POST /api/tools/search-context   mock CRM lookup
+├── POST /api/tools/save-note        mock note persistence
+└── POST /api/tools/create-task      mock task creation
+```
+
+### Key decisions
+
+**WebRTC over WebSocket for audio** — WebRTC gives the browser built-in echo cancellation, jitter buffering, and adaptive bitrate. Audio goes directly browser → OpenAI without touching our server, which reduces latency and avoids bandwidth costs.
+
+**Ephemeral token pattern** — The server calls `/v1/realtime/sessions` to get a short-lived client secret. The browser uses that to connect directly to OpenAI. The real API key never leaves the server.
+
+**Server-side VAD** — OpenAI detects speech boundaries automatically; no push-to-talk needed. Configured with 700 ms silence threshold.
+
+**Text path with tool loop** — `/api/chat` uses `gpt-4o-mini` with the same three tools registered. It runs an agentic loop (up to 5 turns) so a typed query like "look up Acme" triggers `search_context`, executes it, and returns both the tool result and the AI's response in a single request.
+
+**Session persistence** — Sessions are stored in `localStorage` (up to 40 entries, Date objects serialized as ISO strings). Auto-saved 400 ms after any content change; restored fully on click.
+
+---
+
+## Project Structure
+
+```
+app/
+  page.tsx                  Main layout (desktop / tablet / mobile)
+  globals.css               Design token system (--vr-* CSS custom properties)
+  layout.tsx                Font loading, metadata
+  hooks/
+    useRealtimeSession.ts   All WebRTC logic, transcript state, tool dispatch
+    useSessionHistory.ts    localStorage persistence for past sessions
+    useTheme.ts             Light/dark theme toggle
+  components/
+    VoiceOrb.tsx            Animated orb reflecting session state
+    TranscriptPane.tsx      Live transcript with editable bubbles + filler highlights
+    ActionFeed.tsx          Tool call cards (name, args, status, result)
+    EditableActionCard.tsx  User-triggered quick action forms
+    SessionsPanel.tsx       Left sidebar: past sessions list + restore
+    ChatInput.tsx           Text input for typed queries
+    Header.tsx              User identity, active company, REC timer
+    QuickActions.tsx        Quick-action pill buttons
+  api/
+    session/route.ts        Ephemeral token from OpenAI
+    chat/route.ts           Text-mode chat completions with tool loop
+    tools/
+      search-context/       Mock CRM lookup
+      save-note/            Mock note save
+      create-task/          Mock task creation
+components/
+  ai-elements/              Vercel AI Elements (Message, Transcription, SpeechInput)
+```
+
+---
+
+## Design Handoff
+
+The original design brief and HTML mockup are in [`design_handoff_voicerep/`](./design_handoff_voicerep/). The implementation follows the spec's layout, color system, and component hierarchy closely.
